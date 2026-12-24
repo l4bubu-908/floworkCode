@@ -63,9 +63,10 @@ task-counter FlowCode melalui host/NDJSON bridge yang sudah ada. UI smoke test
 sekarang mengirim tiga klik pointer dan Escape melalui API event Slint serta
 memverifikasi lima respons worker (`total=2`, `done=1`, shutdown bersih). Tes
 QEMU memverifikasi render dan enumerasi perangkat keyboard/tablet, tetapi belum
-membuktikan input USB guest sampai ke aplikasi. Pergantian mode display masih
-perlu diverifikasi. Konfigurasi tanpa DRM sudah diuji dan kembali ke console
-FlowCode setelah Slint melaporkan error.
+membuktikan input USB guest sampai ke aplikasi. Render KMS sudah diuji pada
+1280x800 dan mode alternatif 1024x768 saat boot; perubahan mode saat aplikasi
+berjalan masih perlu diverifikasi. Konfigurasi tanpa DRM sudah diuji dan kembali
+ke console FlowCode setelah Slint melaporkan error.
 
 Jalankan workflow dari folder proyek:
 
@@ -161,7 +162,8 @@ ext4 dan console FlowCode lulus; penggantian utilitas BusyBox masih terbuka.**
   memverifikasi state serta respons worker.
 - [ ] Verifikasi event dari perangkat USB keyboard/tablet guest sampai ke UI;
   event sintetis yang dikirim langsung ke Slint bukan bukti jalur perangkat.
-- [ ] Verifikasi pergantian mode display.
+- [x] Verifikasi Slint merender pada mode alternatif 1024x768.
+- [ ] Verifikasi pergantian mode display saat aplikasi berjalan.
 - [x] Uji kegagalan saat perangkat DRM tidak tersedia; Slint melaporkan error
   dan guest kembali ke console FlowCode.
 - [ ] Pertahankan adapter native seminimal mungkin; jangan memindahkan logika

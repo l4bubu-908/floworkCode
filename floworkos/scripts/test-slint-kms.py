@@ -23,7 +23,7 @@ if library_path:
     env["LD_LIBRARY_PATH"] = library_path
 
 
-def run_guest(name: str, with_drm: bool) -> None:
+def run_guest(name: str, with_drm: bool, mode: tuple[int, int] | None = None) -> None:
     guest_log = build / f"qemu-slint-{name}.log"
     args = [
         qemu,
@@ -36,6 +36,8 @@ def run_guest(name: str, with_drm: bool) -> None:
     ]
     if with_drm:
         display = "bochs-display"
+        if mode:
+            display += f",xres={mode[0]},yres={mode[1]}"
         if qemu_vga_rom:
             display += f",romfile={qemu_vga_rom}"
         args += ["-device", display]
@@ -79,8 +81,9 @@ def run_guest(name: str, with_drm: bool) -> None:
             if "Initialized bochs-drm" not in output:
                 output = wait_for_output(("Initialized bochs-drm",), 5)
             output = wait_for_output(("Using Software renderer",), 30)
+            render_marker = f"Rendering at {mode[0]}x{mode[1]}" if mode else "Rendering at "
             output = wait_for_output(
-                ("Rendering at ", "FLOWORKOS_SLINT_KMS_EXIT_ERROR"),
+                (render_marker, "FLOWORKOS_SLINT_KMS_EXIT_ERROR"),
                 15,
             )
             if "FLOWORKOS_SLINT_KMS_EXIT_ERROR" in output:
@@ -88,7 +91,10 @@ def run_guest(name: str, with_drm: bool) -> None:
             for marker in ("input: QEMU QEMU USB Keyboard", "input: QEMU QEMU USB Tablet"):
                 if marker not in output:
                     raise RuntimeError(f"QEMU guest did not enumerate input device {marker!r}.")
-            print("Slint LinuxKMS rendered with the FlowCode worker and QEMU input devices.")
+            if mode:
+                print(f"Slint LinuxKMS rendered at {mode[0]}x{mode[1]}.")
+            else:
+                print("Slint LinuxKMS rendered with the FlowCode worker and QEMU input devices.")
         else:
             output = wait_for_output(("FLOWORKOS_SLINT_KMS_EXIT_ERROR",), 30)
             output = wait_for_output(("FLOWORKOS_CONSOLE_READY",), 10)
@@ -110,4 +116,5 @@ def run_guest(name: str, with_drm: bool) -> None:
 
 
 run_guest("kms", with_drm=True)
+run_guest("alternate-mode", with_drm=True, mode=(1024, 768))
 run_guest("no-drm", with_drm=False)
