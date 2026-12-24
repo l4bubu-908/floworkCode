@@ -13,13 +13,13 @@ FloworkOS yang kita kembangkan sendiri.
 - Kernel Linux upstream tetap menjadi kernel dasar. Pada tahap awal, gunakan
   driver dan fasilitas kernel Linux yang sudah ada; jangan menulis ulang kernel
   atau driver tanpa kebutuhan yang terbukti.
-- **Jangan bergantung pada X.Org atau server display eksternal.** Prototipe awal
-  memakai Linux DRM/KMS secara langsung. Target jangka panjangnya adalah menulis
-  server display yang kompatibel dengan X11 menggunakan FlowCode; kompatibilitas
-  X11 bukan syarat MVP, tetapi tetap bagian dari arah proyek.
-- Slint menjadi toolkit GUI. Integrasi native yang memang diwajibkan Slint boleh
-  berada di adapter sesempit mungkin; logika aplikasi dan komponen OS tetap
-  diutamakan dalam FlowCode. Semua batas adapter harus terdokumentasi dan dites.
+- **Di luar kode FlowCode, yang diizinkan hanya kernel Linux dan Slint.**
+  Semua komponen dan logika FloworkOS harus ditulis dalam FlowCode.
+- **Jangan gunakan X11/X.Org atau server display eksternal.** FloworkOS akan
+  membangun display/window system dan compositor miliknya sendiri dalam FlowCode.
+- Slint adalah toolkit GUI yang diizinkan. Integrasi final harus dikendalikan
+  oleh FlowCode; jangan mempertahankan host atau adapter C++/Rust sebagai logika
+  OS FloworkOS. Semua batas integrasi harus terdokumentasi dan dites.
 - Kerjakan berdasarkan demo yang bisa dijalankan. Setiap tahap punya kriteria
   lulus, image yang dapat dibuat ulang, dan tes di QEMU sebelum menambah lingkup.
 - Pisahkan distro Linux ini dari eksperimen kernel bare-metal FlowCode. Keduanya
@@ -101,9 +101,8 @@ python3 ./floworkos/scripts/test-slint-kms.py
   “latest” secara otomatis saat membangun image.
 - [x] Tetapkan isi minimal root filesystem dan cara melaporkan kegagalan boot
   melalui serial.
-- [x] Gunakan Linux DRM/KMS langsung pada MVP tanpa server X.Org eksternal;
-  kompatibilitas X11 tetap menjadi target jangka panjang yang dikerjakan dengan
-  FlowCode pada tahap display server.
+- [x] Gunakan Linux DRM/KMS langsung pada MVP tanpa X11/X.Org atau display
+  server eksternal; ini adalah prototipe sementara, bukan arsitektur final.
 
 **Lulus jika:** keputusan tersebut tercatat dan satu perintah build dapat
 menghasilkan artefak image dengan versi yang jelas. **Lulus.**
@@ -175,19 +174,20 @@ dites.
 
 ### 5. Bangun display server/compositor FloworkOS
 
-- [ ] Tulis spesifikasi display server FloworkOS: surface, ukuran/format buffer,
-  presentasi, input, fokus, lifecycle, serta subset kompatibilitas protokol X11
-  yang harus didukung.
-- [ ] Implementasikan display server/compositor yang kompatibel dengan X11
-  menggunakan FlowCode; jangan mengklaim kompatibilitas sebelum tes protokol ada.
+- [ ] Tulis spesifikasi display/window system FloworkOS milik sendiri: surface,
+  ukuran/format buffer, presentasi, input, fokus, stacking, resize, dan lifecycle.
+- [ ] Implementasikan server dan compositor FloworkOS menggunakan FlowCode.
+- [ ] Jangan menambahkan X11/X.Org, Wayland server, atau display server eksternal.
 - [ ] Jika API atau kemampuan sistem FlowCode belum cukup, kembangkan FlowCode
   beserta tes positif, negatif, dan integrasi sebelum meneruskan fitur tersebut.
-- [ ] Integrasikan satu aplikasi Slint lebih dahulu; windowing multi-aplikasi
-  menyusul setelah satu aplikasi stabil.
+- [ ] Integrasikan satu aplikasi Slint melalui FlowCode lebih dahulu; windowing
+  multi-aplikasi menyusul setelah satu aplikasi stabil.
+- [ ] Ganti prototipe host C++/NDJSON dengan integrasi yang dikendalikan FlowCode
+  sebelum komponen tersebut dianggap bagian dari FloworkOS final.
 
 **Lulus jika:** aplikasi dapat memakai server FloworkOS, menerima input yang
 ditujukan kepadanya, menggambar ulang, dan menutup dengan bersih; subset
-kompatibilitas X11 yang ditetapkan lulus tes protokol.
+display FloworkOS milik sendiri yang ditetapkan lulus tes protokol dan kegagalan.
 
 ### 6. Perangkat, keamanan, dan distribusi
 

@@ -15,11 +15,10 @@ This workspace contains two related projects:
   improve FlowCode and add tests rather than moving core logic to Rust or
   another language.
 - Use the upstream Linux kernel as FloworkOS's kernel base.
-- Do not depend on X.Org. The long-term target is a FlowCode-built display
-  server/compositor compatible with X11; the early GUI prototype uses Linux
-  DRM/KMS directly. See the [roadmap](./roadmap.md).
-- Use Slint for the GUI while keeping native adapters small and application
-  logic in FlowCode wherever practical.
+- Do not use X11/X.Org or an external display server. FloworkOS builds its own
+  FlowCode display/window system and compositor. See the [roadmap](./roadmap.md).
+- Use Slint for the GUI; outside FlowCode, only the Linux kernel and Slint are
+  permitted, and all FloworkOS components and logic must remain in FlowCode.
 
 ## Current status
 

@@ -30,13 +30,85 @@ These are standing policies rather than backlog tasks:
 
 These are concrete FlowCode gaps to investigate and implement only when the FloworkOS prototype proves the existing APIs insufficient. They do not authorize non-FlowCode FloworkOS components. FloworkOS product code must use the Linux kernel and Slint as its only external components.
 
-- [ ] **FO-1 — FlowCode-controlled Slint integration:** define how FlowCode creates and controls Slint UI, receives events, and updates properties without a project-authored C++/Rust host. First test whether the existing C ABI or Desktop Bridge can meet this constraint. If FlowCode-to-foreign-code calls are required, follow the mandatory language feature order (`#025` before B6/B7/B8); do not bypass it with a new foreign-language shim. Keep UI state and OS behavior in FlowCode.
-- [ ] **FO-2 — Linux descriptor, local IPC, and event-loop APIs:** prove and then add any missing FlowCode APIs for owned file descriptors, Unix-domain sockets, nonblocking accept/read/write, partial I/O, interruption handling, and `poll`/`epoll`. Start with a single event loop; add threads or async only if measured requirements demand them.
-- [ ] **FO-3 — Safe display and input device access:** add narrowly scoped, capability-gated FlowCode interfaces for Linux DRM/KMS and evdev input. Provide typed operations for the required device functions and bounded buffer mapping; do not expose unrestricted `ioctl` or raw pointers to Safe Core.
-- [ ] **FO-4 — Bounded binary buffers and protocol support:** validate current byte/file/network APIs against embedded NUL, non-UTF-8 data, partial frames, endian conversion, and malformed or oversized input. Add byte slices/cursors only for demonstrated gaps, with bounds checks and positive/negative tests.
-- [ ] **FO-5 — FloworkOS-native display/window system:** specify and implement FloworkOS-owned surfaces, buffers, presentation, input routing, focus, and window lifecycle in FlowCode. Do not implement X11 compatibility or depend on X.Org/another display server. Integrate Slint through the FlowCode-controlled boundary in FO-1.
-- [ ] **FO-6 — Process and device security:** define least-privilege service/device access and enforce it using Linux facilities controlled by FlowCode. Do not describe package signatures or capability preflight as a sandbox; add tests proving both permitted and denied operations.
-- [ ] **FO-7 — End-to-end acceptance:** run the FlowCode display stack and Slint app in QEMU; verify real guest input, redraw/presentation, multiple client or window lifecycle as scoped, clean shutdown, and expected failure behavior when DRM/input devices are unavailable.
+### FO-0 — Freeze the FloworkOS contract
+
+- [ ] Document Linux `x86_64`, DRM/KMS, evdev, Slint, and FlowCode as the locked implementation stack.
+- [ ] State that X11/X.Org and all external display/window systems are prohibited.
+- [ ] State that no project-owned C++/Rust/other-language host or adapter may remain in FloworkOS.
+- [ ] Define the public status and error model for `ERR_UNSUPPORTED_CAP`, `ERR_DENIED`, `ERR_TIMEOUT`, and resource exhaustion.
+
+**Lulus jika:** architecture, roadmap, threat model, and sample layout agree without contradictory X11 or polyglot-host language.
+
+### FO-1 — Complete the closures needed by OS callbacks
+
+- [ ] Finish inventory item `025` for native Linux/CI `bin/flowc`, first-class/escaping closure values, callback storage, and ownership/type semantics.
+- [ ] Add an example for event dispatch, UI callbacks, socket readiness callbacks, and clean callback removal.
+- [ ] Add positive, negative, and end-to-end tests; then regenerate the bootstrap compiler and fixed-point binaries per the gate checklist.
+
+**Lulus jika:** an OS service can register, retain, invoke, and remove callbacks without leaking or duplicating ownership.
+
+### FO-2 — Add owned descriptors and local IPC
+
+- [ ] Complete owned descriptor semantics, close-on-scope behavior, duplicate/transfer rules, and close/unlink guarantees.
+- [ ] Add Unix-domain stream and datagram sockets plus nonblocking accept/read/write and partial-I/O handling.
+- [ ] Add `poll` or `epoll` wrappers with edge/error cases, `EINTR`, readiness snapshots, and mandatory timeout behavior.
+- [ ] Build a localhost-style socket demo under `examples/` using FlowCode only.
+
+**Lulus jika:** one process can accept, exchange bounded framed messages with, and cleanly disconnect multiple FlowCode clients under negative and timeout tests.
+
+### FO-3 — Add bounded binary data APIs
+
+- [ ] Demonstrate whether existing byte/file/network APIs cover embedded NUL, non-UTF-8 input, partial frames, and arbitrary payload lengths.
+- [ ] Add byte slices/cursors, bounded reads, and explicit little/big-endian conversions only if the demo proves they are missing.
+- [ ] Forbid integer under/overflow in frame length and offset calculations and return structured errors instead.
+
+**Lulus jika:** malformed, truncated, oversized, endian-inconsistent, and interrupted frames are rejected deterministically.
+
+### FO-4 — Add capability-gated DRM/KMS and evdev access
+
+- [ ] Add narrow FlowCode APIs for opening and enumerating only allowed `/dev/dri/*` and `/dev/input/event*` nodes.
+- [ ] Add typed operations for the minimum DRM/KMS and evdev operations required by the QEMU prototypes.
+- [ ] Map DRM buffers only through bounded handles and explicit dimensions/formats; never expose unrestricted `ioctl` or raw pointers to Safe Core.
+- [ ] Add permitted/denied capability tests and device-absent failure tests.
+
+**Lulus jika:** FlowCode can enumerate QEMU DRM/input devices and present a frame or read real guest input under an explicit default-deny capability set.
+
+### FO-5 — Establish the FlowCode-controlled Slint boundary
+
+- [ ] Replace the C++/Slint prototype host plan with the smallest supported FlowCode integration mechanism.
+- [ ] Define and test UI creation, surface attachment, property updates, event dispatch, callback removal, worker lifecycle, and clean shutdown.
+- [ ] Keep UI state and operating-system behavior in FlowCode; Slint provides rendering/widgets only.
+- [ ] Remove the project-authored C++ host from the final FloworkOS path after an end-to-end FlowCode alternative passes.
+
+**Lulus jika:** a Slint UI can start, receive real input, update state, and shut down without project-authored C++/Rust/other-language OS logic.
+
+### FO-6 — Implement the FloworkOS-native display/window system
+
+- [ ] Specify FloworkOS-owned surface, buffer format, presentation, input routing, focus, stacking, resize, and lifecycle contracts in FlowCode.
+- [ ] Implement one stable window before multi-window support.
+- [ ] Implement compositor behavior for redraw, damage, presentation, backpressure, and clean close.
+- [ ] Integrate Slint surfaces through FO-5; do not add X11, X.Org, Wayland, or another external display server.
+
+**Lulus jika:** two or more bounded FloworkOS clients can create, present, receive routed input, redraw, and close through the FlowCode display stack in QEMU.
+
+### FO-7 — Enforce process and device isolation
+
+- [ ] Define per-service capability profiles for filesystem, process, network, UI, DRM, and input access.
+- [ ] Implement Linux namespace, cgroup, and/or seccomp enforcement through FlowCode-controlled launch/configuration code.
+- [ ] Separate privileged device setup from untrusted application execution.
+- [ ] Add positive, denied, crash, timeout, and leaked-fd tests.
+
+**Lulus jika:** a test service cannot access an ungranted filesystem, device, network, or UI capability, and crash cleanup cannot leave privileged resources held.
+
+### FO-8 — End-to-end FloworkOS release gate
+
+- [ ] Boot the Linux kernel and root image in QEMU.
+- [ ] Launch a FlowCode init/service process and the FlowCode-controlled Slint UI.
+- [ ] Verify real USB/evdev guest input, redraw and presentation, resizing, window close, and clean shutdown.
+- [ ] Verify failure behavior for missing DRM, missing input, corrupt frames, and denied device access.
+- [ ] Document exact kernel/config/tool versions and save reproducible logs/checksums.
+
+**Lulus jika:** the image can boot, launch one or more applications, present and update UI, route input, and shut down without X11/X.Org or project-authored C++/Rust/other-language OS logic.
 
 **FloworkOS gate:** close each item only with a FlowCode example, positive and negative tests, and an end-to-end test where applicable. Update `FEATURE_MATRIX.md` when an existing inventory feature changes, and move work to `DONE.md` only after implementation and verification pass. Do not add handwritten OS logic in another language to work around an incomplete FlowCode feature.
 
