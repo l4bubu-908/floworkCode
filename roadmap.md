@@ -166,8 +166,8 @@ ext4 dan console FlowCode lulus; penggantian utilitas BusyBox masih terbuka.**
 - [ ] Verifikasi pergantian mode display saat aplikasi berjalan.
 - [x] Uji kegagalan saat perangkat DRM tidak tersedia; Slint melaporkan error
   dan guest kembali ke console FlowCode.
-- [ ] Pertahankan adapter native seminimal mungkin; jangan memindahkan logika
-  aplikasi ke adapter.
+- [x] Batasi adapter native pada lifecycle worker, NDJSON, validasi respons,
+  dan binding callback/property; transisi state task tetap di worker FlowCode.
 
 **Lulus jika:** satu aplikasi Slint berjalan di QEMU melalui LinuxKMS tanpa
 X.Org dan FlowCode dapat memasok logika aplikasi melalui batas integrasi yang
