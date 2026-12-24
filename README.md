@@ -15,8 +15,9 @@ This workspace contains two related projects:
   improve FlowCode and add tests rather than moving core logic to Rust or
   another language.
 - Use the upstream Linux kernel as FloworkOS's kernel base.
-- Build a FloworkOS display server/compositor without X.Org/X11. X11 protocol
-  compatibility is not a v0 requirement; see the [roadmap](./roadmap.md).
+- Do not depend on X.Org. The long-term target is a FlowCode-built display
+  server/compositor compatible with X11; the early GUI prototype uses Linux
+  DRM/KMS directly. See the [roadmap](./roadmap.md).
 - Use Slint for the GUI while keeping native adapters small and application
   logic in FlowCode wherever practical.
 
@@ -24,8 +25,9 @@ This workspace contains two related projects:
 
 FloworkOS boots Linux in QEMU, runs a FlowCode serial console, and has a
 persistent ext4 image. A Slint prototype renders through Bochs DRM at 1280x800.
-Keyboard and pointer events reaching the application, display-mode changes, and
-DRM failure handling still need verification. The
+Synthetic Slint pointer and Escape events reach the FlowCode worker in the host
+smoke test. Delivery of actual guest USB input, display-mode changes, and DRM
+failure handling still need verification. The
 [roadmap](./roadmap.md) tracks milestones, prerequisites, and test commands.
 
 ## Getting started
@@ -47,7 +49,9 @@ cd floworkos
 ```
 
 The Slint prototype requires the dependencies and SDK version listed in the
-[roadmap](./roadmap.md). Its build and QEMU render test are:
+[roadmap](./roadmap.md). Its build includes the synthetic input smoke test; the
+QEMU test verifies rendering and USB device enumeration, not guest input
+delivery:
 
 ```sh
 cd floworkos

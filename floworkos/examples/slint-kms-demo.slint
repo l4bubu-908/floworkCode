@@ -60,9 +60,21 @@ export component FloworkOSKmsDemo inherits Window {
             HorizontalLayout {
                 x: 80px;
                 y: 240px;
+                width: 340px;
+                height: 56px;
                 spacing: 12px;
-                Button { text: "Add Task"; clicked => { root.add_task(); } }
-                Button { text: "Complete Task"; clicked => { root.complete_task(); } }
+                Button {
+                    width: 164px;
+                    height: 56px;
+                    text: "Add Task";
+                    clicked => { root.add_task(); }
+                }
+                Button {
+                    width: 164px;
+                    height: 56px;
+                    text: "Complete Task";
+                    clicked => { root.complete_task(); }
+                }
             }
         }
     }
