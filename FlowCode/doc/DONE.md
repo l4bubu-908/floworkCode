@@ -19,7 +19,7 @@ Archive of verified milestones and completed features separated from [ROADMAP.md
 
 ## Verified Cross-Project Integration
 
-- [x] **FloworkOS Slint Input Smoke:** replaced direct callback invocation in the Slint host smoke test with three dispatched pointer clicks (two task additions and one completion) and an Escape key press/release. Verified five worker responses (`total=2`, `done=1`, `remaining=1`) and clean shutdown. Rebuilt the Slint guest image and reran the QEMU KMS render/device-enumeration test. Actual USB input delivery from QEMU to Slint remains unverified; this integration test does not change the FlowCode feature-matrix totals.
+- [x] **FloworkOS Slint/KMS Integration:** replaced direct callback invocation in the Slint host smoke test with three dispatched pointer clicks (two task additions and one completion) and an Escape key press/release. Verified five worker responses (`total=2`, `done=1`, `remaining=1`) and clean shutdown. Added QEMU regression coverage for successful KMS rendering/device enumeration and for missing DRM, where Slint reports an error and the guest returns to the FlowCode console. Actual USB input delivery and display-mode switching remain unverified; these integration checks do not change the FlowCode feature-matrix totals.
 
 ### Completed 193 Features by Category
 

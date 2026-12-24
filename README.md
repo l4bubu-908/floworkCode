@@ -26,8 +26,9 @@ This workspace contains two related projects:
 FloworkOS boots Linux in QEMU, runs a FlowCode serial console, and has a
 persistent ext4 image. A Slint prototype renders through Bochs DRM at 1280x800.
 Synthetic Slint pointer and Escape events reach the FlowCode worker in the host
-smoke test. Delivery of actual guest USB input, display-mode changes, and DRM
-failure handling still need verification. The
+smoke test. Delivery of actual guest USB input and display-mode changes still
+need verification. Missing DRM is tested separately:
+the app reports the failure and the guest returns to the FlowCode console. The
 [roadmap](./roadmap.md) tracks milestones, prerequisites, and test commands.
 
 ## Getting started
@@ -50,8 +51,8 @@ cd floworkos
 
 The Slint prototype requires the dependencies and SDK version listed in the
 [roadmap](./roadmap.md). Its build includes the synthetic input smoke test; the
-QEMU test verifies rendering and USB device enumeration, not guest input
-delivery:
+QEMU tests verify rendering, USB device enumeration, and fallback when DRM is
+unavailable; they do not verify guest input delivery:
 
 ```sh
 cd floworkos
