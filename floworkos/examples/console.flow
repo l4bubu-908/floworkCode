@@ -1,0 +1,56 @@
+use fs
+use io
+use result
+use text
+
+@main
+    "FLOWORKOS_CONSOLE_READY" -> io.show
+    loop true
+        "floworkos> " -> io.show
+        io.flush
+        io.ask -> input_result
+        input_result -> result.is_err -> input_error
+        input_error
+            yes ->
+                "FLOWORKOS_CONSOLE_INPUT_ENDED" -> io.show
+                stop
+            no ->
+                input_result -> result.unwrap -> raw_command
+                raw_command -> text.trim -> command
+                false -> set handled
+                command == "help"
+                    yes ->
+                        "commands: help, version, kernel, exit" -> io.show
+                        true -> handled
+                handled == false
+                    yes ->
+                        command == "version"
+                            yes ->
+                                "FloworkOS 0.1.0 (FlowCode console)" -> io.show
+                                true -> handled
+                handled == false
+                    yes ->
+                        command == "kernel"
+                            yes ->
+                                "proc/version" -> fs.read -> kernel_result
+                                kernel_result -> result.is_ok -> kernel_ok
+                                kernel_ok
+                                    yes ->
+                                        kernel_result -> result.unwrap -> kernel_info
+                                        kernel_info -> io.show
+                                    no ->
+                                        "kernel version unavailable" -> io.show
+                                true -> handled
+                handled == false
+                    yes ->
+                        command == "exit"
+                            yes ->
+                                "FLOWORKOS_CONSOLE_EXIT" -> io.show
+                                stop
+                                true -> handled
+                handled == false
+                    yes ->
+                        command -> text.is_empty -> empty
+                        empty == false
+                            yes ->
+                                "unknown command; type help" -> io.show

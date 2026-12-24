@@ -1,0 +1,16 @@
+use fs
+use io
+use result
+use sys
+
+@main
+    "floworkos-fs-fixture.txt" -> fs.read -> read_attempt
+    read_attempt -> result.is_ok -> read_succeeded
+    read_succeeded
+        yes ->
+            read_attempt -> result.unwrap -> content
+            content -> io.show
+            "FLOWCODE_FS_READ_OK" -> io.show
+        no ->
+            "FloworkOS test fixture could not be read" -> io.show
+            3 -> sys.exit

@@ -1,0 +1,18 @@
+#!/bin/busybox sh
+set -eu
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+
+echo
+echo "FLOWORKOS_INITRAMFS_OK"
+echo "Running Linux $(uname -r)"
+/bin/flowcode-hello
+echo "FLOWCODE_EXIT_ZERO_OK"
+/bin/flowcode-fs-read
+echo "FLOWCODE_FS_READ_EXIT_ZERO_OK"
+/bin/flowcode-fs-error
+echo "FLOWCODE_FS_ERROR_EXIT_ZERO_OK"
+echo
+echo "FloworkOS minimal shell. Stop QEMU to exit."
+exec /bin/busybox sh

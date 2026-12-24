@@ -1,0 +1,24 @@
+#!/bin/busybox sh
+set -eu
+
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+
+echo
+echo "FLOWORKOS_ROOTFS_OK"
+echo "Running Linux $(uname -r) from ext4 root"
+/bin/flowcode-hello
+echo "FLOWCODE_EXIT_ZERO_OK"
+/bin/flowcode-fs-read
+echo "FLOWCODE_FS_READ_EXIT_ZERO_OK"
+/bin/flowcode-fs-error
+echo "FLOWCODE_FS_ERROR_EXIT_ZERO_OK"
+/bin/flowcode-persist
+/bin/busybox sync
+echo "Starting FlowCode console"
+/bin/floworkos-console
+echo "FLOWORKOS_CONSOLE_RETURNED"
+/bin/busybox sync
+echo
+echo "FloworkOS ext4 root shell. Stop QEMU to exit."
+exec /bin/busybox sh

@@ -1,0 +1,14 @@
+use fs
+use io
+use result
+use sys
+
+@main
+    "floworkos-absent-test-file.conf" -> fs.read -> attempt
+    attempt -> result.is_err -> got_error
+    got_error
+        yes ->
+            "FLOWCODE_MISSING_FILE_ERR_OK" -> io.show
+        no ->
+            "Unexpectedly read the missing FloworkOS test file" -> io.show
+            2 -> sys.exit

@@ -1,0 +1,42 @@
+use fs
+use io
+use result
+use sys
+
+@main
+    "var/lib/floworkos/marker" -> marker_path
+    "floworkos-rootfs-state-v1\n" -> expected_content
+    marker_path -> fs.exists -> exists_result
+    exists_result -> result.is_ok -> exists_check_ok
+    exists_check_ok
+        yes ->
+            exists_result -> result.unwrap -> marker_exists
+            marker_exists
+                yes ->
+                    marker_path -> fs.read -> read_result
+                    read_result -> result.is_ok -> read_ok
+                    read_ok
+                        yes ->
+                            read_result -> result.unwrap -> content
+                            content == expected_content -> content_matches
+                            content_matches
+                                yes ->
+                                    "FLOWORKOS_PERSISTENCE_RETAINED" -> io.show
+                                no ->
+                                    "FLOWORKOS_PERSISTENCE_CONTENT_BAD" -> io.show
+                                    5 -> sys.exit
+                        no ->
+                            "FLOWORKOS_PERSISTENCE_READ_FAILED" -> io.show
+                            6 -> sys.exit
+                no ->
+                    expected_content -> fs.write marker_path -> write_result
+                    write_result -> result.is_ok -> write_ok
+                    write_ok
+                        yes ->
+                            "FLOWORKOS_PERSISTENCE_CREATED" -> io.show
+                        no ->
+                            "FLOWORKOS_PERSISTENCE_WRITE_FAILED" -> io.show
+                            7 -> sys.exit
+        no ->
+            "FLOWORKOS_PERSISTENCE_EXISTS_CHECK_FAILED" -> io.show
+            8 -> sys.exit

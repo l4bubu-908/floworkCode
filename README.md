@@ -1,0 +1,63 @@
+# FlowCode and FloworkOS
+
+This workspace contains two related projects:
+
+- **[FlowCode](./FlowCode/README.md)** is the primary project: a programming
+  language and toolchain being developed for building applications and
+  FloworkOS.
+- **FloworkOS** (`./floworkos/`) is an independent Linux-based operating system
+  project that uses FlowCode as its main language for its own userland and
+  system components.
+
+## Project principles
+
+- When FloworkOS needs a language feature that FlowCode does not have yet,
+  improve FlowCode and add tests rather than moving core logic to Rust or
+  another language.
+- Use the upstream Linux kernel as FloworkOS's kernel base.
+- Build a FloworkOS display server/compositor without X.Org/X11. X11 protocol
+  compatibility is not a v0 requirement; see the [roadmap](./roadmap.md).
+- Use Slint for the GUI while keeping native adapters small and application
+  logic in FlowCode wherever practical.
+
+## Current status
+
+FloworkOS boots Linux in QEMU, runs a FlowCode serial console, and has a
+persistent ext4 image. A Slint prototype renders through Bochs DRM at 1280x800.
+Keyboard and pointer events reaching the application, display-mode changes, and
+DRM failure handling still need verification. The
+[roadmap](./roadmap.md) tracks milestones, prerequisites, and test commands.
+
+## Getting started
+
+For FlowCode usage and its complete toolchain documentation, start with the
+[FlowCode README](./FlowCode/README.md). A basic version check from this
+workspace is:
+
+```sh
+cd FlowCode
+./bin/flow version
+```
+
+Build and test the FloworkOS baseline from its project directory:
+
+```sh
+cd floworkos
+./scripts/build-and-test.sh
+```
+
+The Slint prototype requires the dependencies and SDK version listed in the
+[roadmap](./roadmap.md). Its build and QEMU render test are:
+
+```sh
+cd floworkos
+./scripts/build-slint-prototype.sh
+python3 ./scripts/test-slint-kms.py
+```
+
+## License
+
+Original project code and documentation are licensed under the MIT License;
+see [LICENSE](./LICENSE). Third-party components retain their own licenses and
+notices. In particular, the Linux kernel source and other bundled dependencies
+are not relicensed by this workspace's MIT license.

@@ -1,0 +1,69 @@
+import { Button } from "std-widgets.slint";
+
+export component FloworkOSKmsDemo inherits Window {
+    title: "FloworkOS LinuxKMS";
+
+    in-out property <int> total: 0;
+    in-out property <int> done: 0;
+    in-out property <string> summary: "Starting FlowCode worker...";
+    in-out property <string> error: "";
+
+    callback add_task();
+    callback complete_task();
+    callback close_app();
+
+    forward-focus: focus-scope;
+
+    focus-scope := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close_app();
+                return accept;
+            }
+            return reject;
+        }
+
+        Rectangle {
+            width: 100%;
+            height: 100%;
+            background: #102030;
+
+            Text {
+                x: 80px;
+                y: 80px;
+                text: "FloworkOS LinuxKMS";
+                color: #ffffff;
+                font-size: 32px;
+            }
+            Text {
+                x: 80px;
+                y: 140px;
+                text: root.summary;
+                color: #80cbc4;
+                font-size: 20px;
+            }
+            Text {
+                x: 80px;
+                y: 180px;
+                text: root.error;
+                color: #ff8a80;
+                visible: root.error != "";
+            }
+            Button {
+                x: 400px;
+                y: 350px;
+                width: 480px;
+                height: 100px;
+                text: "Click here or press Escape to close";
+                clicked => { root.close_app(); }
+            }
+            HorizontalLayout {
+                x: 80px;
+                y: 240px;
+                spacing: 12px;
+                Button { text: "Add Task"; clicked => { root.add_task(); } }
+                Button { text: "Complete Task"; clicked => { root.complete_task(); } }
+            }
+        }
+    }
+}
